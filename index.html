@@ -10,6 +10,7 @@
     <meta id="meta_og_title" property="og:title" content="Srilankan Wela">
     <meta id="meta_og_desc" property="og:description" content="welcome to Srilankan Wela">
     <meta id="meta_og_image" property="og:image" content="https://i.ibb.co/k6QY6T59/file-00000000be948207a4ee8ee450aa7c6c.png">
+    <meta id="meta_og_image_secure" property="og:image:secure_url" content="https://i.ibb.co/k6QY6T59/file-00000000be948207a4ee8ee450aa7c6c.png">
     <meta property="og:url" content="">
 
     <!-- Twitter Card Tags -->
@@ -212,6 +213,7 @@
                 setThumbnail(data.thumbnail_url);
                 // Dynamically update WhatsApp Preview Meta Tags from Server
                 document.getElementById("meta_og_image").setAttribute("content", data.thumbnail_url);
+                document.getElementById("meta_og_image_secure").setAttribute("content", data.thumbnail_url);
                 document.getElementById("meta_tw_image").setAttribute("content", data.thumbnail_url);
             }
             if (data.video_title) {
