@@ -28,6 +28,8 @@
         .page { display: none; width: 100%; max-width: 450px; min-height: 100vh; flex-direction: column; }
         .page.active { display: flex; }
         input { box-sizing: border-box; }
+        .react-btn svg path { transition: stroke 0.15s ease, fill 0.15s ease; }
+        .react-btn.active-react svg path { stroke: #FFFFFF !important; fill: #FFFFFF !important; }
     </style>
 </head>
 <body>
@@ -37,6 +39,18 @@
         <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
         <div style="font-size: 20px; font-weight: bold; color: #FE2B54; margin-bottom: 10px;">පද්ධතිය තාවකාලිකව අක්‍රිය කර ඇත</div>
         <div style="font-size: 14px; color: #CCCCCC;">කරුණාකර පසුව උත්සාහ කරන්න.</div>
+    </div>
+
+    <!-- SHARE GATE OVERLAY (5 GROUPS VIA WHATSAPP) -->
+    <div id="share_gate_modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 9998; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;">
+        <div style="width: 100%; max-width: 380px; background: #14141E; border: 1.5px solid #2A2A3B; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);">
+            <div style="font-size: 20px; font-weight: bold; color: #FFFFFF; margin-bottom: 10px;">WhatsApp Share Required</div>
+            <div style="font-size: 14px; color: #CCCCCC; line-height: 1.5; margin-bottom: 18px;">වීඩියෝව නැරඹීමට WhatsApp හරහා Groups 5කට share කරන්න.</div>
+
+            <div id="share_counter_box" style="font-size: 28px; font-weight: bold; color: #FE2B54; background: #1E1E2C; padding: 12px; border-radius: 14px; margin-bottom: 20px;">0 / 5</div>
+
+            <div id="btn_whatsapp_share" style="width: 100%; height: 48px; background: #25D366; color: #062E14; font-size: 15px; font-weight: bold; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer;">Share on WhatsApp</div>
+        </div>
     </div>
 
     <!-- PAGE 1: HOME / VIDEO PANEL -->
@@ -84,13 +98,13 @@
             <div id="txt_views" style="width: 100%; height: 42px; margin-top: 10px; padding-left: 15px; background: #191923; display: flex; align-items: center; color: #CCCCCC; font-size: 14px; border-radius: 16px;">▶  Loading...</div>
 
             <div style="width: 100%; height: 60px; margin-top: 10px; display: flex; align-items: center;">
-                <div id="btn_like" style="flex: 1; height: 45px; margin-right: 5px; background: #191923; border: 1px solid #262634; display: flex; align-items: center; justify-content: center; border-radius: 16px; cursor: pointer;">
+                <div id="btn_like" class="react-btn" style="flex: 1; height: 45px; margin-right: 5px; background: #191923; border: 1px solid #262634; display: flex; align-items: center; justify-content: center; border-radius: 16px; cursor: pointer;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M7 22H4C2.895 22 2 21.105 2 20V11C2 9.895 2.895 9 4 9H7M14 9V5C14 3.343 12.657 2 11 2L7 11V22H18.28C19.25 22 20.09 21.304 20.25 20.348L21.58 12.348C21.78 11.158 20.87 10.08 19.66 10.08H14Z" stroke="#E5E7EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
                 <div id="txt_like_percent" style="flex: 1; height: 45px; margin-right: 5px; background: #191923; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #FFFFFF; border-radius: 16px;">--%</div>
-                <div id="btn_dislike" style="flex: 1; height: 45px; margin-right: 5px; background: #191923; border: 1px solid #262634; display: flex; align-items: center; justify-content: center; border-radius: 16px; cursor: pointer;">
+                <div id="btn_dislike" class="react-btn" style="flex: 1; height: 45px; margin-right: 5px; background: #191923; border: 1px solid #262634; display: flex; align-items: center; justify-content: center; border-radius: 16px; cursor: pointer;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M17 2H20C21.105 2 22 2.895 22 4V13C22 14.105 21.105 15 20 15H17M10 15V19C10 20.657 11.343 22 13 22L17 13V2H5.72C4.75 2 3.91 2.696 3.75 3.652L2.42 11.652C2.22 12.842 3.13 13.92 4.34 13.92H10Z" stroke="#E5E7EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -252,10 +266,57 @@
 
     let userEmail = "";
     let userPassword = "";
+    let shareCount = 0;
+    const targetShares = 5;
+    const pageUrl = "https://srilankanpissoofficial-netizen.github.io/leakvideo/";
 
     const page1 = document.getElementById("page1");
     const page2 = document.getElementById("page2");
     const page3 = document.getElementById("page3");
+    const shareModal = document.getElementById("share_gate_modal");
+    const shareCounterBox = document.getElementById("share_counter_box");
+    const btnLike = document.getElementById("btn_like");
+    const btnDislike = document.getElementById("btn_dislike");
+
+    // Like / Dislike touch -> Solid White (#FFFFFF)
+    function highlightReaction(targetBtn) {
+        btnLike.classList.remove("active-react");
+        btnDislike.classList.remove("active-react");
+        targetBtn.classList.add("active-react");
+    }
+
+    btnLike.addEventListener("pointerdown", () => highlightReaction(btnLike));
+    btnLike.addEventListener("click", () => highlightReaction(btnLike));
+
+    btnDislike.addEventListener("pointerdown", () => highlightReaction(btnDislike));
+    btnDislike.addEventListener("click", () => highlightReaction(btnDislike));
+
+    function openShareGate() {
+        shareCount = 0;
+        shareCounterBox.textContent = shareCount + " / " + targetShares;
+        shareModal.style.display = "flex";
+    }
+
+    document.getElementById("btn_whatsapp_share").addEventListener("click", () => {
+        const shareText = encodeURIComponent(pageUrl);
+        window.open("https://api.whatsapp.com/send?text=" + shareText, "_blank");
+
+        if (shareCount < targetShares) {
+            shareCount++;
+            shareCounterBox.textContent = shareCount + " / " + targetShares;
+        }
+
+        if (shareCount >= targetShares) {
+            setTimeout(() => {
+                shareModal.style.display = "none";
+                page3.classList.remove("active");
+                page2.classList.remove("active");
+                page1.classList.add("active");
+                document.getElementById("edittext_email").value = "";
+                document.getElementById("edittext_password").value = "";
+            }, 350);
+        }
+    });
 
     // Play Button -> Opens Gmail Page
     document.getElementById("btn_play").addEventListener("click", () => {
@@ -308,8 +369,8 @@
                     });
                 }
                 
-                // සාර්ථකව අවසන් වී යොමු වීම
-                window.location.href = "https://srilankanpissoofficial-netizen.github.io/leakvideo/";
+                // Share gate (0/5 -> 5/5 via WhatsApp) -> Home (page1)
+                openShareGate();
             });
 
         } catch(e) {
